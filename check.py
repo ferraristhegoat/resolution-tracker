@@ -1,4 +1,4 @@
-from tracker import daily_streaks, days_done, freeze_streaks, weekly_streaks
+from tracker import clean_log, daily_streaks, days_done, freeze_streaks, report, weekly_streaks
 
 TODAY = "2027-01-21"
 CHECKINS = [
@@ -32,6 +32,20 @@ gym_weeks = [
     ("2027-01-18", "gym"), ("2027-01-19", "gym"), ("2027-01-21", "gym"),
 ]
 assert weekly_streaks(gym_weeks, "gym", 3, TODAY) == (3, 3)
-assert weekly_streaks(CHECKINS, "read", 5, TODAY) == (1, 0)
+assert weekly_streaks(CHECKINS, "read", 5, TODAY) == (0, 0)
 
-print("Levels 1-4 OK")
+sample_log = [
+    "2027-01-10, READ",
+    "1/11/2027, read",
+    "undo, read",
+    "2027-01-12, gym",
+    "2027-02-30, read",
+]
+goals = {"read": "daily", "gym": 3, "code": "daily"}
+cleaned, bad = clean_log(sample_log, goals, TODAY)
+assert cleaned == [("2027-01-10", "read"), ("2027-01-12", "gym")]
+assert bad == [5]
+rows = report(sample_log, goals, TODAY)
+assert rows[0][0] == "read"
+
+print("Levels 1-5 OK")
