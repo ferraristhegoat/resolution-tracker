@@ -47,3 +47,42 @@ def daily_streaks(checkins, resolution, today):
         current = 0
 
     return (longest, current)
+
+
+def freeze_streaks(checkins, resolution, today):
+    """Return (longest, current) daily streaks with 1 freeze per calendar month."""
+    day_set = {
+        _parse_date(checkin_date)
+        for checkin_date, res in checkins
+        if res == resolution
+    }
+    if not day_set:
+        return (0, 0)
+
+    today_date = _parse_date(today)
+    start_day = min(day_set)
+    end_day = today_date - timedelta(days=1)
+
+    used_freeze_months = set()
+    streak = 0
+    longest = 0
+    current_day = start_day
+
+    while current_day <= end_day:
+        month_key = (current_day.year, current_day.month)
+        if current_day in day_set:
+            streak += 1
+            if streak > longest:
+                longest = streak
+        elif month_key not in used_freeze_months:
+            used_freeze_months.add(month_key)
+        else:
+            streak = 0
+        current_day += timedelta(days=1)
+
+    if today_date in day_set:
+        streak += 1
+        if streak > longest:
+            longest = streak
+
+    return (longest, streak)
