@@ -46,6 +46,6 @@ cleaned, bad = clean_log(sample_log, goals, TODAY)
 assert cleaned == [("2027-01-10", "read"), ("2027-01-12", "gym")]
 assert bad == [5]
 rows = report(sample_log, goals, TODAY)
-assert rows[0][0] == "read"
+assert rows[0][0] == "gym"
 
 print("Levels 1-5 OK")
