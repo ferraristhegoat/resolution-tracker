@@ -86,3 +86,43 @@ def freeze_streaks(checkins, resolution, today):
             longest = streak
 
     return (longest, streak)
+
+
+def weekly_streaks(checkins, resolution, per_week, today):
+    """Return (longest, current) streaks in Monday-Sunday weeks meeting per_week."""
+    day_set = {
+        _parse_date(checkin_date)
+        for checkin_date, res in checkins
+        if res == resolution
+    }
+    if not day_set:
+        return (0, 0)
+
+    today_date = _parse_date(today)
+    current_week_monday = today_date - timedelta(days=today_date.weekday())
+
+    days_by_week = {}
+    for d in day_set:
+        monday = d - timedelta(days=d.weekday())
+        days_by_week.setdefault(monday, set()).add(d)
+
+    first_week = min(days_by_week)
+    week_monday = first_week
+    streak = 0
+    longest = 0
+
+    while week_monday < current_week_monday:
+        if len(days_by_week.get(week_monday, ())) >= per_week:
+            streak += 1
+            if streak > longest:
+                longest = streak
+        else:
+            streak = 0
+        week_monday += timedelta(days=7)
+
+    if len(days_by_week.get(current_week_monday, ())) >= per_week:
+        streak += 1
+        if streak > longest:
+            longest = streak
+
+    return (longest, streak)

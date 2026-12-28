@@ -1,4 +1,4 @@
-from tracker import daily_streaks, days_done, freeze_streaks
+from tracker import daily_streaks, days_done, freeze_streaks, weekly_streaks
 
 TODAY = "2027-01-21"
 CHECKINS = [
@@ -26,4 +26,12 @@ assert freeze_streaks(
 ) == (7, 0)
 assert freeze_streaks([("2027-01-01", "code")], "code", "2027-01-02") == (1, 1)
 
-print("Level 1, 2 & 3 OK")
+gym_weeks = [
+    ("2027-01-04", "gym"), ("2027-01-05", "gym"), ("2027-01-06", "gym"),
+    ("2027-01-11", "gym"), ("2027-01-12", "gym"), ("2027-01-14", "gym"),
+    ("2027-01-18", "gym"), ("2027-01-19", "gym"), ("2027-01-21", "gym"),
+]
+assert weekly_streaks(gym_weeks, "gym", 3, TODAY) == (3, 3)
+assert weekly_streaks(CHECKINS, "read", 5, TODAY) == (1, 0)
+
+print("Levels 1-4 OK")
